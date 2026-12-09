@@ -36,6 +36,19 @@ endif()
 set(OXEN_LOGGING_FMT_TARGET fmt::fmt)
 set(OXEN_LOGGING_SPDLOG_TARGET spdlog::spdlog)
 
+# The bundled fmt and spdlog must be compiled as C++20 or later, like liblogging and the code using
+# its headers: fmt's types change layout in C++20, and spdlog falls back to C++11 when no standard
+# is set, so a mismatch gives fmt types different layouts on either side of spdlog's interface.
+# This file is included into the caller's scope, so it can't set the standard without changing the
+# caller's; the caller has to.
+if((NOT TARGET fmt::fmt OR NOT TARGET spdlog::spdlog)
+        AND (NOT CMAKE_CXX_STANDARD OR CMAKE_CXX_STANDARD LESS 20))
+    message(FATAL_ERROR
+        "liblogging needs to build its bundled fmt and spdlog, which must be compiled as C++20 or "
+        "later, but CMAKE_CXX_STANDARD is '${CMAKE_CXX_STANDARD}'.  Set CMAKE_CXX_STANDARD to 20 "
+        "or later before loading liblogging.")
+endif()
+
 if(NOT TARGET fmt::fmt)
     if(OXEN_LOGGING_FMT_HEADER_ONLY)
         set(OXEN_LOGGING_FMT_TARGET fmt::fmt-header-only)

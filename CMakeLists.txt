@@ -54,11 +54,16 @@ endif()
 # Always build PIC
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-include(cmake/load_fmt_spdlog.cmake)
-
-set(CMAKE_CXX_STANDARD 20)
+# This has to come before fmt and spdlog are loaded, because the bundled fmt and spdlog must be
+# compiled as C++20 or later, like liblogging itself (see cmake/load_fmt_spdlog.cmake).  It only
+# raises the standard, so a parent project building with something newer keeps it.
+if(NOT CMAKE_CXX_STANDARD OR CMAKE_CXX_STANDARD LESS 20)
+    set(CMAKE_CXX_STANDARD 20)
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+include(cmake/load_fmt_spdlog.cmake)
 
 add_library(oxen-logging
     src/catlogger.cpp
